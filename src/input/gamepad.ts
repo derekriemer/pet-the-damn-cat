@@ -3,7 +3,7 @@
 //   RT / LT      : lower / raise (analog)
 //   Right stick  : X = wrist sweep, Y = wrist pitch
 //   R3 (press in): hold to straighten the wrist
-//   LB (hold)    : fine gear
+//   LB (hold)    : fast gear (the default is the gentle fine gear)
 //   A            : ping (where is the cat)
 //   Y            : where am I (position readout)
 //   Back/Select  : move the cat to a new spot (practice)
@@ -11,6 +11,9 @@
 
 import { NO_INPUT } from '../sim/arm.ts';
 import type { ArmInput } from '../sim/arm.ts';
+
+/** No pad connected: contributes nothing, and does not ask for the fast gear. */
+const IDLE: ArmInput = { ...NO_INPUT, fine: true };
 
 const DEADZONE = 0.15;
 
@@ -43,7 +46,7 @@ export class GamepadInput {
 
   read(): PadReading {
     const pad = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
-    if (!pad) return { input: NO_INPUT, startPressed: false, positionPressed: false, pingPressed: false, relocatePressed: false, idle: true };
+    if (!pad) return { input: IDLE, startPressed: false, positionPressed: false, pingPressed: false, relocatePressed: false, idle: true };
     const ax = (i: number): number => pad.axes[i] ?? 0;
     const btn = (i: number): number => pad.buttons[i]?.value ?? 0;
     const start = (pad.buttons[9]?.pressed ?? false) as boolean;
@@ -66,7 +69,7 @@ export class GamepadInput {
         height: btn(6) - btn(7), // LT raises, RT lowers
         sweep: shape(ax(2)),
         pitch: -shape(ax(3)),
-        fine: (pad.buttons[4]?.pressed ?? false) as boolean,
+        fine: !((pad.buttons[4]?.pressed ?? false) as boolean),
         centerWrist: (pad.buttons[11]?.pressed ?? false) as boolean,
       },
       startPressed,
@@ -86,7 +89,7 @@ export function mergeInput(a: ArmInput, b: ArmInput): ArmInput {
     height: c(a.height + b.height),
     sweep: c(a.sweep + b.sweep),
     pitch: c(a.pitch + b.pitch),
-    fine: a.fine || b.fine,
+    fine: a.fine && b.fine, // fast if either device asks for fast
     centerWrist: !!(a.centerWrist || b.centerWrist),
   };
 }

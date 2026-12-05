@@ -145,3 +145,23 @@ test('resting on her without petting annoys her: she hisses and leaves', () => {
   assert.ok(warned, 'she warned before leaving');
   assert.ok(hissed, `no hiss after resting ${(rested / 60).toFixed(1)} s on her`);
 });
+
+test('a hop is a smooth flight, not a teleport: no big jumps, and she ends where she lands', () => {
+  const sim = new Sim(2);
+  sim.teasing = true;
+  let prev = { x: sim.cat.x, y: sim.cat.y };
+  let maxStep = 0;
+  let leaped = false;
+  let landedAt: { x: number; y: number } | null = null;
+  for (let i = 0; i < 60 * 12 && !landedAt; i++) {
+    sim.step(NO_INPUT);
+    maxStep = Math.max(maxStep, Math.hypot(sim.cat.x - prev.x, sim.cat.y - prev.y));
+    prev = { x: sim.cat.x, y: sim.cat.y };
+    for (const e of sim.drainEvents()) {
+      if (e.kind === 'leap') leaped = true;
+      if (e.kind === 'land') landedAt = { x: sim.cat.x, y: sim.cat.y };
+    }
+  }
+  assert.ok(leaped && landedAt, 'she hopped');
+  assert.ok(maxStep < 0.04, `largest single-step move ${maxStep.toFixed(3)} m`);
+});

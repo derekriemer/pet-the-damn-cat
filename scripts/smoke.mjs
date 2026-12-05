@@ -95,10 +95,10 @@ check(/Step 1 of 11/.test(await caption()), 'step does NOT advance while the key
 await page.keyboard.up('KeyD');
 await page.waitForTimeout(700);
 check(/Step 2 of 11/.test(await caption()), 'step advances after the key is released');
-await hold('KeyA', 3000);
+await hold('KeyA', 6000);
 await page.waitForTimeout(700);
 check(/Step 3 of 11/.test(await caption()), 'swinging left advances to step 3 after release');
-await hold('KeyW', 3500);
+await hold('KeyW', 6000);
 await page.waitForTimeout(700);
 check(/Step 4 of 11/.test(await caption()), 'extending advances to step 4 after release');
 
@@ -109,7 +109,7 @@ check(!/Swing \d of 8/.test(await caption()), 'position text is NOT shown while 
 await page.waitForTimeout(1500);
 check(/Swing \d of 8.*Reach \d of 8.*Height \d of 8/.test(await caption()), 'position text appears after the sounds end');
 
-await hold('KeyW', 2500); // push into the wall
+await hold('KeyW', 6000); // push into the wall
 await hold('ArrowRight', 300);
 await hold('ArrowUp', 300);
 

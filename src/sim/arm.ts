@@ -168,7 +168,7 @@ export class Arm {
     const sw = SPECS.sweep;
     const swRate = input.centerWrist
       ? clamp(-this.joints.sweep.q * 8, -SWEEP_RATE, SWEEP_RATE)
-      : clamp(input.sweep, -1, 1) * SWEEP_RATE * (input.fine ? 0.5 : 1);
+      : clamp(input.sweep, -1, 1) * SWEEP_RATE; // the wrist has one gentle speed, whatever the gear
     this.drive('sweep', this.approach(this.joints.sweep.q, swRate, sw.min, sw.max, sw.aMax * 0.5), dt);
     this.drive('pitch', this.servo('pitch', clamp(input.pitch, -1, 1) * SPECS.pitch.max), dt);
 

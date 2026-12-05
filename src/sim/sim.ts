@@ -60,7 +60,7 @@ export class Sim {
   /** When true she teases, dodges, relocates and gets bored (free play). When false she sits and chatters. */
   teasing = false;
   brain = new CatBrain();
-  private pendingHop: { at: number; near: boolean; then: CatEvent[] } | null = null;
+  private pendingHop: { start: number; at: number; from: Cat; to: Cat; then: CatEvent[] } | null = null;
 
   constructor(seed = 1) {
     this.rng = mulberry32(seed);
@@ -69,6 +69,7 @@ export class Sim {
   }
 
   step(input: ArmInput): void {
+    this.fly();
     const h = this.arm.hand;
     const px = h.x;
     const py = h.y;
@@ -91,14 +92,14 @@ export class Sim {
     }
     this.touching = key;
 
-    this.updateAlignment(this.alignReady);
+    this.updateAlignment(this.alignReady && !this.pendingHop);
     this.alignReady = true;
-    this.updatePetting(h.x - px, h.y - py, resting && floor.surface === 'cat');
+    this.updatePetting(h.x - px, h.y - py, resting && floor.surface === 'cat' && !this.pendingHop);
 
     if (this.pendingHop && this.time >= this.pendingHop.at) {
       const hop = this.pendingHop;
       this.pendingHop = null;
-      this.landCat(hop.near);
+      this.landCat(hop.to);
       this.catEvents.push(...hop.then); // whatever she said is heard from the new spot
     }
     const dist = this.catOffsets().dist;
@@ -165,15 +166,31 @@ export class Sim {
 
   /** She hops: lands with a sound, usually a short way from your hand. */
   private hopCat(near: boolean): void {
-    // The bell jingles as she leaps; she lands HOP_TIME later.
+    // The bell jingles as she leaps; she travels to the new spot over HOP_TIME and lands there.
+    const h = this.arm.hand;
+    const to = near ? placeCatNear(this.rng, h.x, h.y, 0.3, 0.6) : placeCat(this.rng);
     this.catEvents.push({ kind: 'leap' });
-    this.pendingHop = { at: this.time + HOP_TIME, near, then: [] };
+    this.pendingHop = { start: this.time, at: this.time + HOP_TIME, from: this.cat, to, then: [] };
     this.nextIdle = this.time + 1.2;
   }
 
-  private landCat(near: boolean): void {
-    const h = this.arm.hand;
-    this.cat = near ? placeCatNear(this.rng, h.x, h.y, 0.3, 0.6) : placeCat(this.rng);
+  /** While she is in the air she moves along a smooth path, so her voice travels with her. */
+  private fly(): void {
+    const hop = this.pendingHop;
+    if (!hop) return;
+    const u = Math.min(1, Math.max(0, (this.time + DT - hop.start) / HOP_TIME));
+    const e = u * u * (3 - 2 * u);
+    const lerp = (a: number, b: number): number => a + (b - a) * e;
+    this.cat = {
+      x: lerp(hop.from.x, hop.to.x),
+      y: lerp(hop.from.y, hop.to.y),
+      perch: hop.from.perch,
+      back: lerp(hop.from.back, hop.to.back) + 0.12 * Math.sin(Math.PI * u), // a little arc
+    };
+  }
+
+  private landCat(to: Cat): void {
+    this.cat = to;
     this.catEvents.push({ kind: 'land', perch: this.cat.perch });
     this.purr = 0;
     this.strokeTimes.length = 0;

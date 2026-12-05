@@ -15,7 +15,7 @@ interface Step {
 
 const ARM_STEPS: Step[] = [
   {
-    text: 'Hold D, or push the left stick right, to swing the arm right. The low rumble is the base motor. A rising chirp at the start means right.',
+    text: 'Movement is gentle and slow by default. Hold Shift, or the left bumper, to move fast. Hold D, or push the left stick right, to swing the arm right. The low rumble is the base motor. A rising chirp at the start means right.',
     done: (s) => s.arm.joints.yaw.q > 0.35,
   },
   {
@@ -80,7 +80,7 @@ const CAT_STEPS: Step[] = [
     },
   },
   {
-    text: 'You are resting just above her back. Now stroke her. Keep the palm flat and move slowly along her, sideways, with A and D, holding Shift for the slow gear, or with the wrist arrows. Each stroke makes a soft fur swish, and a few in a row make her purr. Move too fast and nothing counts.',
+    text: 'You are resting just above her back. Now stroke her. Keep the palm flat and move slowly along her, sideways, with A and D, or with the wrist arrows. Each stroke makes a soft fur swish, and a few in a row make her purr. Move too fast and nothing counts.',
     done: (s) => s.stats.strokes >= 4,
   },
   {

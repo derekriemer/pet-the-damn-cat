@@ -51,6 +51,6 @@ export class KeyboardInput {
     a.height = this.slew(a.height, this.key('KeyF', 'KeyR'), dt);
     a.sweep = this.slew(a.sweep, this.key('ArrowLeft', 'ArrowRight'), dt);
     a.pitch = this.slew(a.pitch, this.key('ArrowDown', 'ArrowUp'), dt);
-    return { ...a, fine: this.down.has('ShiftLeft') || this.down.has('ShiftRight'), centerWrist: this.down.has('KeyC') };
+    return { ...a, fine: !(this.down.has('ShiftLeft') || this.down.has('ShiftRight')), centerWrist: this.down.has('KeyC') };
   }
 }

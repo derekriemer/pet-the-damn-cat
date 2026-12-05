@@ -21,7 +21,7 @@ The menu has a sound glossary: buttons that play every sound in the game so you 
 | Sweep wrist (stroking) | Left / Right arrow | Right stick X |
 | Tilt palm | Up / Down arrow | Right stick Y |
 | Straighten wrist (hold) | C | Right stick press |
-| Fine gear (hold) | Shift | Left bumper |
+| Move fast (hold; default is gentle) | Shift | Left bumper |
 | Ping: where is the cat | Space | A |
 | Where am I (position readout) | P | Y |
 | Move the cat (practice) | N | Back |
@@ -50,3 +50,7 @@ Audio (`src/audio`) is Web Audio only, with the listener on the robot's hand.
 
 Early and playable. Sound design and cat behavior are being tuned by ear, so feedback on how things
 sound and how the chase feels is the most useful thing you can send.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
