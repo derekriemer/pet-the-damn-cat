@@ -138,7 +138,7 @@ function startGame(script: Script | null): void {
   sim.teasing = script === null;
   setMode('playing');
   if (script) tutorial.start(sim, script);
-  else announce('Free play. She will tease you: call, get close, dodge, and hop to new spots. Be patient and gentle. Escape pauses.', { force: true, key: 'mode' });
+  else announce('Free play. She will tease you: she calls, and if you rush her she dodges and hops to a new spot. Approach slowly, with Shift held, and she may let you close. Escape pauses.', { force: true, key: 'mode' });
 }
 
 // Locator aids (beep, alignment clicks) are for cat practice and free play, not arm training.

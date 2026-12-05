@@ -55,6 +55,8 @@ export class Sim {
   private strokeDir = 0;
   private strokeTimes: number[] = [];
   private lateralV = 0;
+  private lastDist = 0;
+  private closing = 0;
   /** When true she teases, dodges, relocates and gets bored (free play). When false she sits and chatters. */
   teasing = false;
   brain = new CatBrain();
@@ -99,15 +101,19 @@ export class Sim {
       this.landCat(hop.near);
       this.catEvents.push(...hop.then); // whatever she said is heard from the new spot
     }
+    const dist = this.catOffsets().dist;
+    this.closing += ((this.lastDist - dist) / DT - this.closing) * 0.2;
+    this.lastDist = dist;
     if (this.teasing && !this.pendingHop) {
       this.brain.update(
         {
           time: this.time,
           rng: this.rng,
           handSpeed: h.speed,
-          dist: this.catOffsets().dist,
+          closing: this.closing,
+          dist,
           contact: this.contact,
-          rough: this.contact && Math.abs(this.lateralV) > 0.7,
+          rough: this.contact && Math.abs(this.lateralV) > 0.6,
           strokes: this.stats.strokes,
           hop: (near) => this.hopCat(near),
           say: (kind) => void (this.pendingHop ? this.pendingHop.then : this.catEvents).push({ kind }),
@@ -172,6 +178,8 @@ export class Sim {
     this.purr = 0;
     this.strokeTimes.length = 0;
     this.contact = false;
+    this.lastDist = this.catOffsets().dist;
+    this.closing = 0;
     this.updateAlignment(false);
   }
 
