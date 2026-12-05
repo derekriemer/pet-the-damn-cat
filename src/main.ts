@@ -275,6 +275,7 @@ function updateAudio(a: AudioSet): void {
       case 'mrrp': a.cat.mrrp(); break;
       case 'bell': a.cat.bell(); break;
       case 'hiss': a.cat.hiss(); break;
+      case 'warn': a.cat.hiss(true); break;
       case 'leap': a.cat.jingle(); break;
       case 'land': a.cat.land(e.perch); break;
       case 'stroke': a.arm.stroke(); break;

@@ -24,14 +24,16 @@ export interface BrainWorld {
   rough: boolean; // hand moving too fast while on her
   strokes: number; // total strokes so far
   hop(near: boolean): void; // she lands somewhere new (near = a short hop away from the hand)
-  say(kind: 'meow' | 'mrrp' | 'bell' | 'hiss'): void;
+  say(kind: 'meow' | 'mrrp' | 'bell' | 'hiss' | 'warn'): void;
 }
 
 export const BRAIN = {
   approach: 0.35, // within this she notices you coming
   idleBored: 5, // seconds of you not moving before she hops on her own
   allowHold: 6, // how long she waits if she decided to allow a pet
-  spookTime: 0.35, // seconds of rough handling before she bolts
+  warnTime: 0.12, // seconds of rough handling before she warns you with a short hiss
+  spookTime: 0.8, // seconds of rough handling before she bolts (the warning gives you time to ease off)
+  restWarn: 1.2, // seconds before her patience runs out that she warns if you have not been petting
   calm: 0.3, // m/s: approach slower than this and she is not alarmed (mercy raises it)
   trust: 0.8, // seconds of gentle approach within her near-miss range before she decides to allow you
   startle: 0.5, // m/s: sudden movement near her while she waits startles her away
@@ -53,6 +55,8 @@ export class CatBrain {
   private idle = 0;
   private gap = 0;
   private roughT = 0;
+  private warned = false;
+  private restWarned = false;
   private patience = 0;
   private contactT = 0;
   private strokesAtStart = 0;
@@ -62,6 +66,11 @@ export class CatBrain {
     if (w.contact && w.rough) this.roughT += dt;
     else this.roughT = Math.max(0, this.roughT - dt);
 
+    if (this.roughT > BRAIN.warnTime && !this.warned && this.mood !== 'call') {
+      this.warned = true;
+      w.say('warn');
+    }
+    if (this.roughT === 0) this.warned = false;
     if (this.roughT > BRAIN.spookTime && this.mood !== 'call') {
       this.spooks++;
       w.say('hiss');
@@ -171,6 +180,10 @@ export class CatBrain {
     }
     this.gap = 0;
     this.contactT += dt;
+    if (!this.restWarned && this.contactT >= this.patience - BRAIN.restWarn && w.strokes - this.strokesAtStart < 2) {
+      this.restWarned = true;
+      w.say('warn'); // "I'm getting bored of this"
+    }
     if (this.contactT >= this.patience) {
       if (w.strokes - this.strokesAtStart >= 2) {
         this.pets++;
@@ -188,6 +201,7 @@ export class CatBrain {
     this.gap = 0;
     this.contactT = 0;
     this.patience = 4 + 4 * w.rng();
+    this.restWarned = false;
     this.strokesAtStart = w.strokes;
   }
 

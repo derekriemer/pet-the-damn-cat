@@ -112,6 +112,13 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
         },
       },
       {
+        label: 'Warning hiss (short, growly: ease off, she is about to leave)',
+        play: (a) => {
+          a.cat.setPose({ hx: 0, hy: 0.7, hz: 0.5, yaw: 0, cx: 0, cy: 1.0, cz: 0.5 }, true);
+          a.cat.hiss(true);
+        },
+      },
+      {
         label: 'Bell jingling as she leaps (a quick run, then she lands)',
         play: (a) => {
           a.cat.setPose({ hx: 0, hy: 0.7, hz: 0.5, yaw: 0, cx: 0, cy: 1.1, cz: 0.5 }, true);

@@ -101,6 +101,8 @@ test('rough handling on her back spooks her away', () => {
     brain.update(w, 1 / 60);
   }
   assert.equal(hops, 1);
+  assert.ok(said.includes('warn'), 'she warns first');
+  assert.ok(said.indexOf('warn') < said.indexOf('hiss'), 'the warning comes before the bolt');
   assert.ok(said.includes('hiss'), 'she hisses as she bolts');
   assert.equal(brain.spooks, 1);
   assert.ok(brain.frustration > 0);
@@ -130,11 +132,16 @@ test('resting on her without petting annoys her: she hisses and leaves', () => {
   const sim = new Sim(3);
   sim.teasing = true;
   let hissed = false;
+  let warned = false;
   let rested = 0;
   for (let i = 0; i < 60 * 120 && !hissed; i++) {
     sim.step(sim.contact ? NO_INPUT : chaser(sim, i, true)); // approach gently, then just sit on her
     if (sim.contact) rested++;
-    for (const e of sim.drainEvents()) if (e.kind === 'hiss') hissed = true;
+    for (const e of sim.drainEvents()) {
+      if (e.kind === 'warn') warned = true;
+      if (e.kind === 'hiss') hissed = true;
+    }
   }
+  assert.ok(warned, 'she warned before leaving');
   assert.ok(hissed, `no hiss after resting ${(rested / 60).toFixed(1)} s on her`);
 });

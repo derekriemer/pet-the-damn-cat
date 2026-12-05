@@ -11,7 +11,7 @@ import type { Cat, Offsets, PerchId, SurfaceId } from './world.ts';
 export const DT = 1 / 60;
 
 export type CatEvent =
-  | { kind: 'meow' | 'mrrp' | 'bell' | 'hiss' }
+  | { kind: 'meow' | 'mrrp' | 'bell' | 'hiss' | 'warn' }
   | { kind: 'land'; perch: PerchId }
   | { kind: 'touch'; surface: SurfaceId; strength: number }
   | { kind: 'align'; axis: LimitAxis } // one axis just lined up with the cat

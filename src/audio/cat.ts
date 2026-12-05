@@ -302,16 +302,16 @@ export class CatVoices {
    * long fade, plus a faint throaty rasp underneath. No flutter: any amplitude wobble in noise
    * sounds like raking leaves.
    */
-  hiss(): void {
+  hiss(warning = false): void {
     const eng = this.eng;
     const ctx = eng.ctx;
     const t = ctx.currentTime + 0.01;
-    const dur = 0.8;
+    const dur = warning ? 0.38 : 0.8; // a warning is a short, lower "sss" with a growl
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(LEVEL.hiss, t + 0.07);
-    env.gain.setValueAtTime(LEVEL.hiss, t + 0.25);
-    env.gain.linearRampToValueAtTime(LEVEL.hiss * 0.5, t + 0.55);
+    env.gain.linearRampToValueAtTime(LEVEL.hiss * (warning ? 0.7 : 1), t + 0.06);
+    env.gain.setValueAtTime(LEVEL.hiss * (warning ? 0.7 : 1), t + (warning ? 0.14 : 0.25));
+    env.gain.linearRampToValueAtTime(LEVEL.hiss * (warning ? 0.3 : 0.5), t + (warning ? 0.26 : 0.55));
     env.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
     // Broad bright band: high-passed noise with a gentle lift around 6 kHz.
@@ -339,7 +339,7 @@ export class CatVoices {
     bp.frequency.linearRampToValueAtTime(650, t + dur);
     bp.Q.value = 1.5;
     const rg = ctx.createGain();
-    rg.gain.value = 0.5;
+    rg.gain.value = warning ? 0.9 : 0.5; // the warning is more growl than breath
     r.connect(bp).connect(rg).connect(env);
 
     env.connect(this.input);
