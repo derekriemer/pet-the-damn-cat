@@ -1,0 +1,79 @@
+:root {
+  color-scheme: dark;
+  --bg: #14161c;
+  --fg: #e8ebf2;
+  --muted: #aab1c2;
+  --accent: #f2b134;
+  --line: #3a4150;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 62rem;
+  padding: 1rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 1.125rem/1.55 system-ui, sans-serif;
+}
+
+h1 { margin: 0.2em 0; color: var(--accent); }
+h2 { margin-top: 1.8em; border-bottom: 1px solid var(--line); padding-bottom: 0.2em; }
+
+a, button, input, select, [tabindex] { outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); }
+
+button {
+  font: inherit;
+  padding: 0.5em 1em;
+  border: 2px solid var(--accent);
+  border-radius: 0.4em;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+button:hover { background: #2a2417; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+
+.field { display: flex; align-items: center; gap: 0.6rem; margin: 0.6rem 0; }
+.field input[type='range'] { flex: 1; max-width: 22rem; }
+.field label { min-width: 12rem; }
+.field input[type='checkbox'] { width: 1.3rem; height: 1.3rem; }
+.field input[type='checkbox'] + label { min-width: 0; }
+
+fieldset { border: 1px solid var(--line); border-radius: 0.4em; margin: 1rem 0; }
+
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: 0.35em 0.6em; text-align: left; }
+thead th { background: #1d212b; }
+
+.glossary { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.hint { color: var(--muted); font-size: 0.95em; }
+
+canvas { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 0.4em; }
+#caption {
+  min-height: 3.2em;
+  padding: 0.5em 0.8em;
+  background: #1d212b;
+  border-left: 4px solid var(--accent);
+  font-size: 1.25rem;
+}
+
+dt { font-weight: 600; margin-top: 0.5em; }
+dd { margin: 0; color: var(--muted); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: 0.4em 0.8em; z-index: 10; }
+
+[hidden] { display: none !important; }

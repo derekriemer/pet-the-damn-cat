@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pet the Damn Cat</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#menu-heading">Skip to menu</a>
+
+    <header>
+      <h1>Pet the Damn Cat</h1>
+      <p>An audio-first game about an unnecessarily complicated robot arm and a deliberately obnoxious cat.</p>
+    </header>
+
+    <main>
+      <section id="game" aria-label="Game" tabindex="-1" hidden>
+        <canvas id="view" width="960" height="440" aria-hidden="true"></canvas>
+        <p id="caption" aria-hidden="true"></p>
+        <p class="hint">Press Escape to pause. Use headphones for the best sound.</p>
+      </section>
+
+      <section id="menu" aria-labelledby="menu-heading">
+        <h2 id="menu-heading" tabindex="-1">Menu</h2>
+
+        <p>
+          The arm belongs to someone who loves cats and has quadriplegia. It is a friendly assistive machine, not a
+          horror robot. It is wildly over-engineered for the job of petting one cat, and the cat knows it.
+        </p>
+        <p>
+          <strong>Work in progress:</strong> the cat can be found and located by ear, but she does not move or play
+          yet, and petting is not built. Try the arm training first, then Find the cat.
+        </p>
+
+        <div class="actions">
+          <button type="button" id="btn-train">Start arm training</button>
+          <button type="button" id="btn-find">Find the cat (practice)</button>
+          <button type="button" id="btn-free">Free play</button>
+          <button type="button" id="btn-resume" hidden>Resume</button>
+        </div>
+
+        <h2>Controls</h2>
+        <p>The keyboard is the main input. A gamepad also works as a backup.</p>
+        <table>
+          <caption class="sr-only">Controls</caption>
+          <thead>
+            <tr><th scope="col">Action</th><th scope="col">Keyboard</th><th scope="col">Gamepad</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Swing arm left or right</th><td>A / D</td><td>Left stick, left or right</td></tr>
+            <tr><th scope="row">Extend or retract arm</th><td>W / S</td><td>Left stick, up or down</td></tr>
+            <tr><th scope="row">Raise hand</th><td>R</td><td>Left trigger</td></tr>
+            <tr><th scope="row">Lower hand</th><td>F</td><td>Right trigger</td></tr>
+            <tr><th scope="row">Sweep wrist left or right (stroking)</th><td>Left / Right arrow</td><td>Right stick, left or right</td></tr>
+            <tr><th scope="row">Straighten the wrist (hold)</th><td>C</td><td>Press in the right stick</td></tr>
+            <tr><th scope="row">Tilt palm up or down</th><td>Up / Down arrow</td><td>Right stick, up or down</td></tr>
+            <tr><th scope="row">Fine, slow movement (hold)</th><td>Shift</td><td>Left bumper</td></tr>
+            <tr><th scope="row">Ping: where is the cat relative to my hand</th><td>Space</td><td>A button</td></tr>
+            <tr><th scope="row">Where am I: play position readout</th><td>P</td><td>Y button</td></tr>
+            <tr><th scope="row">Move the cat to a new spot (practice)</th><td>N</td><td>Back or Select button</td></tr>
+            <tr><th scope="row">Pause or resume</th><td>Escape</td><td>Start</td></tr>
+            <tr><th scope="row">Mute or unmute</th><td>M</td><td>None</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Settings</h2>
+        <form id="settings" onsubmit="return false">
+          <div class="field">
+            <label for="vol-master">Master volume</label>
+            <input type="range" id="vol-master" min="0" max="100" step="5" />
+          </div>
+          <div class="field">
+            <label for="vol-arm">Arm sounds volume</label>
+            <input type="range" id="vol-arm" min="0" max="100" step="5" />
+          </div>
+          <div class="field">
+            <label for="vol-cat">Cat sounds volume</label>
+            <input type="range" id="vol-cat" min="0" max="100" step="5" />
+          </div>
+          <div class="field">
+            <label for="vol-assist">Ping and beep volume</label>
+            <input type="range" id="vol-assist" min="0" max="100" step="5" />
+          </div>
+          <div class="field">
+            <label for="assist">Locator assist</label>
+            <select id="assist">
+              <option value="full">Ping and close-range beep</option>
+              <option value="beep">Close-range beep only</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <p class="hint">
+            The ping tells you where the cat is relative to your hand. Turn it off to play by listening alone.
+            Position and ping text appears after their sounds finish, so speech never talks over a cue.
+          </p>
+          <div class="field">
+            <input type="checkbox" id="mute" />
+            <label for="mute">Mute all sound (M)</label>
+          </div>
+          <fieldset>
+            <legend>How messages are delivered</legend>
+            <div class="field">
+              <input type="checkbox" id="opt-captions" />
+              <label for="opt-captions">Show captions on screen</label>
+            </div>
+            <div class="field">
+              <input type="checkbox" id="opt-live" />
+              <label for="opt-live">Send messages to my screen reader</label>
+            </div>
+            <div class="field">
+              <input type="checkbox" id="opt-speech" />
+              <label for="opt-speech">Speak messages with the built-in browser voice</label>
+            </div>
+            <p class="hint">
+              If you use a screen reader, leave the built-in voice off, or you will hear every message twice.
+            </p>
+          </fieldset>
+        </form>
+
+        <h2>Sound glossary</h2>
+        <p>
+          Press a button to hear a sound. Rule of thumb: a rising chirp at the start of a motor sound means swing
+          right, raise, extend, sweep right, or tilt up. A falling chirp means the opposite.
+        </p>
+        <div id="glossary"></div>
+
+        <h2>Session stats</h2>
+        <p class="hint">Stats update when the menu opens.</p>
+        <dl id="stats">
+          <dt>Time played</dt><dd id="stat-time">0 seconds</dd>
+          <dt>Hand distance traveled</dt><dd id="stat-dist">0 meters</dd>
+          <dt>Top hand speed</dt><dd id="stat-speed">0 meters per second</dd>
+          <dt>Joint limits hit</dt><dd id="stat-limits">0</dd>
+          <dt>Petting strokes</dt><dd id="stat-strokes">0</dd>
+          <dt>Times she dodged</dt><dd id="stat-dodges">0</dd>
+          <dt>Pets she enjoyed</dt><dd id="stat-pets">0</dd>
+        </dl>
+      </section>
+    </main>
+
+    <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
